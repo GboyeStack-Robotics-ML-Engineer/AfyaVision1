@@ -1,0 +1,50 @@
+{
+  "entities": {
+    "HealthCase": {
+      "title": "Health Case",
+      "description": "A record of a health screening performed by a volunteer.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "timestamp": { "type": "number" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "lat": { "type": "number" },
+            "lng": { "type": "number" },
+            "village": { "type": "string" }
+          },
+          "required": ["lat", "lng", "village"]
+        },
+        "symptoms": { "type": "string" },
+        "diagnosis": { "type": "string" },
+        "severity": { "type": "string", "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL"] },
+        "outbreakAlert": { "type": "boolean" },
+        "authorUid": { "type": "string" }
+      },
+      "required": ["timestamp", "location", "symptoms", "diagnosis", "severity", "outbreakAlert", "authorUid"]
+    },
+    "User": {
+      "title": "User",
+      "description": "A community health volunteer user profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "displayName": { "type": "string" },
+        "role": { "type": "string", "enum": ["volunteer", "admin"] }
+      },
+      "required": ["uid", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/cases/{caseId}": {
+      "schema": "HealthCase",
+      "description": "Collection of health screening cases."
+    },
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profile documents."
+    }
+  }
+}

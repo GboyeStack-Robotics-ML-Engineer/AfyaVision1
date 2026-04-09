@@ -1,0 +1,101 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: cases
+// Document ID: {caseId}
+// Fields:
+//   - timestamp: number (required) - Time of screening
+//   - location: map (required) - {lat: number, lng: number, village: string}
+//   - symptoms: string (required) - Description of symptoms
+//   - diagnosis: string (required) - AI-suggested diagnosis
+//   - severity: string (required) - LOW, MEDIUM, HIGH, CRITICAL
+//   - outbreakAlert: bool (required) - Whether an outbreak is suspected
+//   - authorUid: string (required) - UID of the volunteer who logged it
+//
+// Collection: users
+// Document ID: {userId}
+// Fields:
+//   - uid: string (required) - User ID
+//   - email: string (required) - User email
+//   - displayName: string (optional) - User name
+//   - role: string (required) - volunteer, admin
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "gboyestack@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidCase(data) {
+      return hasRequiredFields(['timestamp', 'location', 'symptoms', 'diagnosis', 'severity', 'outbreakAlert', 'authorUid']) &&
+             data.timestamp is number &&
+             data.location is map &&
+             data.location.lat is number &&
+             data.location.lng is number &&
+             data.location.village is string &&
+             data.symptoms is string && data.symptoms.size() < 2000 &&
+             data.diagnosis is string && data.diagnosis.size() < 200 &&
+             data.severity in ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'] &&
+             data.outbreakAlert is bool &&
+             data.authorUid == request.auth.uid;
+    }
+
+    function isValidUser(data) {
+      return hasRequiredFields(['uid', 'email', 'role']) &&
+             data.uid == request.auth.uid &&
+             isValidEmail(data.email) &&
+             data.role in ['volunteer', 'admin'];
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow create: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == 'volunteer' || isAdmin());
+      allow update: if isOwner(userId) && isValidUser(request.resource.data) && (request.resource.data.role == resource.data.role || isAdmin());
+    }
+
+    match /cases/{caseId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && isValidCase(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "AfyaVision",
+  "description": "AI-powered community health shield for symptom checking, malnutrition scanning, and outbreak mapping.",
+  "requestFramePermissions": ["camera", "microphone"]
+}
