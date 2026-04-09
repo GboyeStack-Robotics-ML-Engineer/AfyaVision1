@@ -70,7 +70,7 @@ export default function Dashboard() {
 
   return (
     <motion.div 
-      className="space-y-6"
+      className="space-y-6 flex-1 flex flex-col"
       variants={containerVariants}
       initial="hidden"
       animate="visible"
@@ -144,14 +144,14 @@ export default function Dashboard() {
         </motion.div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-7">
-        <motion.div variants={itemVariants} className="md:col-span-4">
-          <Card className="h-full">
+      <div className="grid gap-6 md:grid-cols-7 flex-1 min-h-0">
+        <motion.div variants={itemVariants} className="md:col-span-4 flex flex-col">
+          <Card className="h-full flex flex-col">
             <CardHeader>
               <CardTitle>Disease Distribution</CardTitle>
               <CardDescription>Breakdown of diagnosed cases in the last 24 hours</CardDescription>
             </CardHeader>
-            <CardContent className="h-[300px]">
+            <CardContent className="flex-1 min-h-0">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
@@ -208,8 +208,8 @@ export default function Dashboard() {
                 </Button>
               </div>
             </CardHeader>
-            <CardContent className="flex-1 overflow-hidden">
-              <ScrollArea className="h-[300px] pr-4">
+            <CardContent className="flex-1 overflow-hidden flex flex-col">
+              <ScrollArea className="flex-1 pr-4">
                 <div className={viewMode === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "space-y-4"}>
                   {cases.map((c) => (
                     <motion.div 

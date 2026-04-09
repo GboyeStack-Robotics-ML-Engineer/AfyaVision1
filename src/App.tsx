@@ -96,7 +96,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-background font-sans text-foreground">
+    <div className="min-h-screen bg-background font-sans text-foreground flex flex-col">
       {/* Header */}
       <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
@@ -192,7 +192,7 @@ export default function App() {
       </AnimatePresence>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
+      <main className="container mx-auto px-4 py-8 flex-1 flex flex-col max-w-[1600px]">
         <AnimatePresence mode="wait">
           <motion.div
             key={activeTab}
@@ -200,6 +200,7 @@ export default function App() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.2 }}
+            className="flex-1 flex flex-col"
           >
             {activeTab === 'dashboard' && <Dashboard />}
             {activeTab === 'symptoms' && <SymptomChecker />}
