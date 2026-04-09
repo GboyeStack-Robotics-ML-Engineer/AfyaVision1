@@ -25,10 +25,12 @@ import Dashboard from './components/Dashboard';
 import SymptomChecker from './components/SymptomChecker';
 import MalnutritionScan from './components/MalnutritionScan';
 import ScamShield from './components/ScamShield';
+import LandingPage from './components/LandingPage';
 import { useAuth } from './FirebaseProvider';
 
 export default function App() {
   const { user, loading, login, logout } = useAuth();
+  const [showApp, setShowApp] = useState(false);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -38,6 +40,10 @@ export default function App() {
     { id: 'malnutrition', label: 'Malnutrition Scan', icon: Activity },
     { id: 'scam', label: 'Scam Shield', icon: ShieldAlert },
   ];
+
+  if (!showApp) {
+    return <LandingPage onEnterApp={() => setShowApp(true)} />;
+  }
 
   if (loading) {
     return (
@@ -69,6 +75,9 @@ export default function App() {
             <Button onClick={login} className="w-full h-12 text-lg bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-100">
               <LogIn className="mr-2 h-5 w-5" />
               Sign in with Google
+            </Button>
+            <Button variant="ghost" onClick={() => setShowApp(false)} className="w-full text-slate-500">
+              Back to Home
             </Button>
             <div className="text-center text-xs text-slate-400">
               Authorized personnel only. Access is logged.

@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { AlertTriangle, Activity, MapPin, Clock, Loader2 } from 'lucide-react';
+import { AlertTriangle, Activity, MapPin, Clock, Loader2, LayoutGrid, List } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { db, collection, onSnapshot, query, orderBy, limit, handleFirestoreError, OperationType } from '../firebase';
 import { HealthCase, Severity } from '../types';
@@ -18,6 +19,7 @@ const severityColors: Record<Severity, string> = {
 export default function Dashboard() {
   const [cases, setCases] = useState<HealthCase[]>([]);
   const [loading, setLoading] = useState(true);
+  const [viewMode, setViewMode] = useState<'list' | 'grid'>('list');
 
   useEffect(() => {
     const q = query(collection(db, 'cases'), orderBy('timestamp', 'desc'), limit(50));
@@ -123,16 +125,43 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="md:col-span-3">
-          <CardHeader>
-            <CardTitle>Recent Alerts</CardTitle>
-            <CardDescription>Real-time updates from the field</CardDescription>
+        <Card className="md:col-span-3 flex flex-col">
+          <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-4">
+            <div>
+              <CardTitle>Recent Alerts</CardTitle>
+              <CardDescription>Real-time updates from the field</CardDescription>
+            </div>
+            <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+              <Button 
+                variant={viewMode === 'list' ? 'secondary' : 'ghost'} 
+                size="icon" 
+                className="h-8 w-8"
+                onClick={() => setViewMode('list')}
+              >
+                <List className="h-4 w-4" />
+              </Button>
+              <Button 
+                variant={viewMode === 'grid' ? 'secondary' : 'ghost'} 
+                size="icon" 
+                className="h-8 w-8"
+                onClick={() => setViewMode('grid')}
+              >
+                <LayoutGrid className="h-4 w-4" />
+              </Button>
+            </div>
           </CardHeader>
-          <CardContent>
+          <CardContent className="flex-1 overflow-hidden">
             <ScrollArea className="h-[300px] pr-4">
-              <div className="space-y-4">
+              <div className={viewMode === 'grid' ? "grid grid-cols-1 sm:grid-cols-2 gap-4" : "space-y-4"}>
                 {cases.map((c) => (
-                  <div key={c.id} className="flex flex-col space-y-1 border-b pb-3 last:border-0">
+                  <div 
+                    key={c.id} 
+                    className={
+                      viewMode === 'grid' 
+                        ? "flex flex-col space-y-2 border rounded-xl p-4 bg-white shadow-sm hover:shadow-md transition-shadow" 
+                        : "flex flex-col space-y-1 border-b pb-3 last:border-0"
+                    }
+                  >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-sm">{c.diagnosis}</span>
                       <Badge variant="secondary" className={severityColors[c.severity]}>
