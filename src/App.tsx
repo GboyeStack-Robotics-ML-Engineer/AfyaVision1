@@ -27,6 +27,7 @@ import MalnutritionScan from './components/MalnutritionScan';
 import ScamShield from './components/ScamShield';
 import LandingPage from './components/LandingPage';
 import { useAuth } from './FirebaseProvider';
+import { ThemeToggle } from './components/ThemeToggle';
 
 export default function App() {
   const { user, loading, login, logout } = useAuth();
@@ -42,12 +43,17 @@ export default function App() {
   ];
 
   if (!showApp) {
-    return <LandingPage onEnterApp={() => setShowApp(true)} />;
+    return (
+      <>
+        <LandingPage onEnterApp={() => setShowApp(true)} />
+        <ThemeToggle />
+      </>
+    );
   }
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <Activity className="h-12 w-12 text-blue-600 animate-pulse" />
       </div>
     );
@@ -55,10 +61,10 @@ export default function App() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
-        <Card className="max-w-md w-full shadow-2xl border-blue-100">
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <Card className="max-w-md w-full shadow-2xl border-border">
           <CardHeader className="text-center space-y-4">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-xl shadow-blue-200">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-xl shadow-blue-200 dark:shadow-none">
               <ShieldAlert className="h-10 w-10" />
             </div>
             <div>
@@ -69,37 +75,38 @@ export default function App() {
             </div>
           </CardHeader>
           <CardContent className="space-y-6">
-            <p className="text-center text-slate-600 text-sm leading-relaxed">
+            <p className="text-center text-muted-foreground text-sm leading-relaxed">
               Empowering frontline health workers with AI-driven diagnostics and outbreak detection.
             </p>
-            <Button onClick={login} className="w-full h-12 text-lg bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-100">
+            <Button onClick={login} className="w-full h-12 text-lg bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-100 dark:shadow-none text-white">
               <LogIn className="mr-2 h-5 w-5" />
               Sign in with Google
             </Button>
-            <Button variant="ghost" onClick={() => setShowApp(false)} className="w-full text-slate-500">
+            <Button variant="ghost" onClick={() => setShowApp(false)} className="w-full text-muted-foreground">
               Back to Home
             </Button>
-            <div className="text-center text-xs text-slate-400">
+            <div className="text-center text-xs text-muted-foreground">
               Authorized personnel only. Access is logged.
             </div>
           </CardContent>
         </Card>
+        <ThemeToggle />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-900">
+    <div className="min-h-screen bg-background font-sans text-foreground">
       {/* Header */}
-      <header className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
           <div className="flex items-center gap-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-200">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-lg shadow-blue-200 dark:shadow-none">
               <ShieldAlert className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-slate-900">AfyaVision</h1>
-              <p className="text-xs font-medium text-slate-500">Community Health Shield</p>
+              <h1 className="text-xl font-bold tracking-tight">AfyaVision</h1>
+              <p className="text-xs font-medium text-muted-foreground">Community Health Shield</p>
             </div>
           </div>
 
@@ -111,8 +118,8 @@ export default function App() {
                 onClick={() => setActiveTab(item.id)}
                 className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
                   activeTab === item.id 
-                    ? 'bg-blue-50 text-blue-600' 
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                    ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' 
+                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                 }`}
               >
                 <item.icon className="h-4 w-4" />
@@ -121,12 +128,12 @@ export default function App() {
             ))}
             <div className="ml-4 pl-4 border-l flex items-center gap-3">
               <div className="text-right hidden lg:block">
-                <p className="text-xs font-bold text-slate-900">{user.displayName}</p>
-                <p className="text-[10px] text-slate-500 uppercase tracking-wider">Volunteer</p>
+                <p className="text-xs font-bold">{user.displayName}</p>
+                <p className="text-[10px] text-muted-foreground uppercase tracking-wider">Volunteer</p>
               </div>
               <button 
                 onClick={logout}
-                className="rounded-full p-2 hover:bg-red-50 text-slate-400 hover:text-red-600 transition-colors"
+                className="rounded-full p-2 hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
               >
                 <LogOut className="h-5 w-5" />
               </button>
@@ -135,7 +142,7 @@ export default function App() {
 
           {/* Mobile Menu Toggle */}
           <button 
-            className="md:hidden rounded-lg p-2 hover:bg-slate-100"
+            className="md:hidden rounded-lg p-2 hover:bg-accent"
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -150,7 +157,7 @@ export default function App() {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="fixed inset-x-0 top-16 z-40 border-b bg-white p-4 md:hidden shadow-xl"
+            className="fixed inset-x-0 top-16 z-40 border-b bg-background p-4 md:hidden shadow-xl"
           >
             <div className="flex flex-col gap-2">
               {navigation.map((item) => (
@@ -162,14 +169,23 @@ export default function App() {
                   }}
                   className={`flex items-center gap-3 rounded-xl px-4 py-3 text-base font-medium transition-colors ${
                     activeTab === item.id 
-                      ? 'bg-blue-50 text-blue-600' 
-                      : 'text-slate-600 hover:bg-slate-100'
+                      ? 'bg-blue-50 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' 
+                      : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
                   }`}
                 >
                   <item.icon className="h-5 w-5" />
                   {item.label}
                 </button>
               ))}
+              <div className="mt-4 pt-4 border-t flex items-center justify-between px-4">
+                <div>
+                  <p className="text-sm font-bold">{user.displayName}</p>
+                  <p className="text-xs text-muted-foreground">Volunteer</p>
+                </div>
+                <Button variant="ghost" size="icon" onClick={logout} className="text-destructive">
+                  <LogOut className="h-5 w-5" />
+                </Button>
+              </div>
             </div>
           </motion.div>
         )}
@@ -194,6 +210,7 @@ export default function App() {
       </main>
 
       <Toaster position="top-right" />
+      <ThemeToggle />
     </div>
   );
 }
